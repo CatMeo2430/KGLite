@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup NuGet
+        uses: nuget/setup-nuget@v2
+
+      - name: NuGet restore
+        run: nuget restore KGLite.sln -PackagesDirectory packages -Source https://api.nuget.org/v3/index.json
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build single-file executable (Release x64 + Fody/Costura)
+        shell: pwsh
+        run: |
+          $out = "KGLite/bin/x64/Release"
+          New-Item -ItemType Directory -Force -Path publish | Out-Null
+
+          # MSBuild Rebuild (Release|x64); Fody/Costura embed Copy Local DLLs into KGLite.exe
+          msbuild KGLite/KGLite.csproj /t:Rebuild /p:Configuration=Release /p:Platform=x64 /v:m /p:RestorePackages=false
+
+          if (-not (Test-Path "$out/KGLite.exe")) {
+            throw "Build output missing: $out/KGLite.exe"
+          }
+
+          Copy-Item "$out/KGLite.exe" "publish/KGLite.exe" -Force
+          Write-Host "OK $out/KGLite.exe ($((Get-Item "$out/KGLite.exe").Length) bytes)"
+
+          foreach ($dll in @('NAudio.dll', 'Newtonsoft.Json.dll')) {
+            if (Test-Path "$out/$dll") {
+              Write-Warning "$dll still present in build output (Costura may have failed)"
+            }
+          }
+
+      - name: Verify artifacts
+        shell: pwsh
+        run: |
+          foreach ($exe in @('KGLite.exe')) {
+            $path = "publish/$exe"
+            if (-not (Test-Path $path)) { throw "Missing $path" }
+            Write-Host "OK $path ($((Get-Item $path).Length) bytes)"
+          }
+          $dll = Get-ChildItem publish -Filter *.dll -ErrorAction SilentlyContinue
+          if ($dll) {
+            throw "Single-file build left DLLs in publish: $($dll.Name -join ', ')"
+          }
+          $config = Get-ChildItem publish -Filter *.config -ErrorAction SilentlyContinue
+          if ($config) {
+            throw "Single-file build left config files in publish: $($config.Name -join ', ')"
+          }
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: KGLite-singlefile-x64
+          path: |
+            publish/KGLite.exe
+          if-no-files-found: error

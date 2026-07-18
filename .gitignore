@@ -1,0 +1,12 @@
+# Cloud build outputs / local-only
+OLD/
+publish/
+packages/
+.artifacts/
+
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+.vs/

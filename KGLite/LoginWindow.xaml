@@ -1,0 +1,131 @@
+﻿<Window x:Class="KGLite.LoginWindow"
+
+        x:ClassModifier="internal"
+
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+
+        Title="登录 KGLite" Height="500" Width="440"
+        Icon="/app-icon.ico"
+
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+
+        Background="{StaticResource BrushBg}">
+
+    <Border Margin="28" Padding="24" Background="{StaticResource BrushBgDark}"
+
+            BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10">
+
+        <Grid>
+
+            <Grid.RowDefinitions>
+
+                <RowDefinition Height="Auto" />
+
+                <RowDefinition Height="Auto" />
+
+                <RowDefinition Height="Auto" />
+
+                <RowDefinition Height="Auto" />
+
+                <RowDefinition Height="Auto" />
+
+                <RowDefinition Height="Auto" />
+
+                <RowDefinition Height="Auto" />
+
+                <RowDefinition Height="*" />
+
+                <RowDefinition Height="Auto" />
+
+            </Grid.RowDefinitions>
+
+
+
+            <TextBlock Grid.Row="0" Text="手机号登录" FontSize="22" FontWeight="Bold"
+
+                       Foreground="{StaticResource BrushAccent}" Margin="0,0,0,24" />
+
+
+
+            <Label Grid.Row="1" Content="手机号" />
+
+            <TextBox Grid.Row="2" Text="{Binding Mobile, UpdateSourceTrigger=PropertyChanged}"
+
+                     MaxLength="11" Margin="0,0,0,16" />
+
+
+
+            <Label Grid.Row="3" Content="短信验证码" />
+
+            <DockPanel Grid.Row="4" Margin="0,0,0,12">
+
+                <Button DockPanel.Dock="Right" Content="获取验证码" Style="{StaticResource AccentButton}"
+
+                        Command="{Binding SendCodeCommand}" MinWidth="120" Margin="10,0,0,0" />
+
+                <TextBox Text="{Binding VerificationCode, UpdateSourceTrigger=PropertyChanged}" />
+
+            </DockPanel>
+
+
+
+            <StackPanel Grid.Row="5" Margin="0,0,0,8"
+
+                        Visibility="{Binding ShowRiskSms, Converter={StaticResource BoolToVis}}">
+
+                <Label Content="风控短信验证码" Foreground="{StaticResource BrushWarn}" />
+
+                <DockPanel>
+
+                    <Button DockPanel.Dock="Right" Content="提交" Style="{StaticResource AccentButton}"
+
+                            Command="{Binding SubmitRiskSmsCommand}" Margin="10,0,0,0" />
+
+                    <TextBox Text="{Binding RiskSmsCode, UpdateSourceTrigger=PropertyChanged}" />
+
+                </DockPanel>
+
+            </StackPanel>
+
+
+
+            <StackPanel Grid.Row="6" Margin="0,0,0,8"
+
+                        Visibility="{Binding ShowAccountPicker, Converter={StaticResource BoolToVis}}">
+
+                <Label Content="选择账号" Foreground="{StaticResource BrushHighlight}" />
+
+                <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}"
+
+                          DisplayMemberPath="Display" />
+
+            </StackPanel>
+
+
+
+            <TextBlock Grid.Row="7" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+
+                       FontSize="14" FontWeight="SemiBold"
+
+                       Foreground="{StaticResource BrushAccent2}" VerticalAlignment="Top" Margin="0,10,0,0" />
+
+
+
+            <StackPanel Grid.Row="8" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+
+                <Button Content="取消" Command="{Binding CancelCommand}" Margin="0,0,6,0" />
+
+                <Button Content="登录" Style="{StaticResource AccentButton}"
+
+                        Command="{Binding LoginCommand}" MinWidth="100" />
+
+            </StackPanel>
+
+        </Grid>
+
+    </Border>
+
+</Window>
+
